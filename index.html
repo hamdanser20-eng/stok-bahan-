@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>stok bahan makanan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary: #FF9800;
+            --danger: #F44336;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --border: #dee2e6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px 0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e68900;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background-color: #e8f5e9;
+            color: var(--primary-dark);
+        }
+        
+        .badge-warning {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+        
+        .badge-danger {
+            background-color: #ffebee;
+            color: var(--danger);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #e8f5e9;
+            color: var(--primary-dark);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .alert-danger {
+            background-color: #ffebee;
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+        
+        .alert-info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #d1d1d1;
+        }
+        
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <h1>Manajemen Stok Bahan Makanan Kopi Tepian</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btnTambah">
+                        <i class="fas fa-plus"></i> Tambah Bahan
+                    </button>
+                </div>
+            </div>
+        </header> 
+        
+        <div class="alert alert-info" id="alertInfo">
+            <i class="fas fa-info-circle"></i> <span id="alertInfoText">Memuat data...</span>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <i class="fas fa-boxes" style="color: var(--primary); font-size: 2rem;"></i>
+                <div class="stat-value" id="totalBahan">0</div>
+                <div class="stat-label">Total Bahan</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-exclamation-triangle" style="color: var(--secondary); font-size: 2rem;"></i>
+                <div class="stat-value" id="bahanHampirHabis">0</div>
+                <div class="stat-label">Hampir Habis</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-times-circle" style="color: var(--danger); font-size: 2rem;"></i>
+                <div class="stat-value" id="bahanHabis">0</div>
+                <div class="stat-label">Stok Habis</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Daftar Bahan Makanan</h2>
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Cari bahan makanan...">
+                    <button class="btn btn-outline" id="btnSearch">
+                        <i class="fas fa-search"></i> Cari
+                    </button>
+                </div>
+            </div>
+            
+            <div class="alert alert-success" id="alertSuccess">
+                <i class="fas fa-check-circle"></i> <span id="alertSuccessText">Operasi berhasil dilakukan!</span>
+            </div>
+            
+            <div class="alert alert-danger" id="alertError">
+                <i class="fas fa-exclamation-circle"></i> <span id="alertErrorText">Terjadi kesalahan!</span>
+            </div>
+            
+            <div class="table-container">
+                <table id="tabelBahan">
+                    <thead>
+                        <tr>
+                            <th>Nama Bahan</th>
+                            <th>Kategori</th>
+                            <th>Stok</th>
+                            <th>Satuan</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelBody">
+                        <!-- Data akan diisi oleh JavaScript -->
+                    </tbody>
+                </table>
+                
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-inbox"></i>
+                    <p>Tidak ada data bahan makanan. Tambahkan bahan pertama Anda!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Tambah/Ubah -->
+    <div class="modal" id="modalForm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Tambah Bahan Makanan</h3>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="formBahan">
+                    <input type="hidden" id="bahanId">
+                    <div class="form-group">
+                        <label for="namaBahan" class="form-label">Nama Bahan</label>
+                        <input type="text" class="form-control" id="namaBahan" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="kategori" class="form-label">Kategori</label>
+                        <select class="form-control" id="kategori" required>
+                            <option value="">Pilih Kategori</option>
+                            <option value="Sayuran">Sayuran</option>
+                            <option value="Buah">Buah</option>
+                            <option value="Daging">Daging</option>
+                            <option value="Ikan">Ikan</option>
+                            <option value="Bumbu">Bumbu</option>
+                            <option value="Bahan Pokok">Bahan Pokok</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stok" class="form-label">Jumlah Stok</label>
+                            <input type="number" class="form-control" id="stok" min="0" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="satuan" class="form-label">Satuan</label>
+                            <select class="form-control" id="satuan" required>
+                                <option value="">Pilih Satuan</option>
+                                <option value="kg">Kilogram (kg)</option>
+                                <option value="g">Gram (g)</option>
+                                <option value="liter">Liter</option>
+                                <option value="ml">Mililiter (ml)</option>
+                                <option value="buah">Buah</option>
+                                <option value="bungkus">Bungkus</option>
+                                <option value="kaleng">Kaleng</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="deskripsi" class="form-label">Deskripsi (Opsional)</label>
+                        <textarea class="form-control" id="deskripsi" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btnBatal">Batal</button>
+                <button class="btn btn-primary" id="btnSimpan">
+                    <span id="btnSimpanText">Simpan</span>
+                    <span id="btnSimpanLoading" class="loading" style="display: none;"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Hapus -->
+    <div class="modal" id="modalHapus">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Konfirmasi Hapus</h3>
+                <button class="modal-close" id="modalHapusClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Apakah Anda yakin ingin menghapus bahan <strong id="namaBahanHapus"></strong>? Tindakan ini tidak dapat dibatalkan.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="btnBatalHapus">Batal</button>
+                <button class="btn btn-danger" id="btnKonfirmasiHapus">
+                    <span id="btnHapusText">Hapus</span>
+                    <span id="btnHapusLoading" class="loading" style="display: none;"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi Firebase
+        const firebaseConfig = {
+            // GANTI DENGAN KONFIGURASI FIREBASE ANDA
+            apiKey: "AIzaSyAR8nOkH-0Ik8fwcEMgjsnqKXMvR-qQqUk",
+  authDomain: "insancemerlang-3b037.firebaseapp.com",
+  projectId: "insancemerlang-3b037",
+  storageBucket: "insancemerlang-3b037.firebasestorage.app",
+  messagingSenderId: "150953324871",
+  appId: "1:150953324871:web:fe3d3214ce3bc6e1121c62",
+  measurementId: "G-1R8MDPMGPK"
+};
+
+        // Inisialisasi Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+               // Elemen DOM
+        const tabelBody = document.getElementById('tabelBody');
+        const emptyState = document.getElementById('emptyState');
+        const modalForm = document.getElementById('modalForm');
+        const modalHapus = document.getElementById('modalHapus');
+        const formBahan = document.getElementById('formBahan');
+        const btnTambah = document.getElementById('btnTambah');
+        const btnSimpan = document.getElementById('btnSimpan');
+        const btnSimpanText = document.getElementById('btnSimpanText');
+        const btnSimpanLoading = document.getElementById('btnSimpanLoading');
+        const btnBatal = document.getElementById('btnBatal');
+        const btnBatalHapus = document.getElementById('btnBatalHapus');
+        const btnKonfirmasiHapus = document.getElementById('btnKonfirmasiHapus');
+        const btnHapusText = document.getElementById('btnHapusText');
+        const btnHapusLoading = document.getElementById('btnHapusLoading');
+        const modalClose = document.getElementById('modalClose');
+        const modalHapusClose = document.getElementById('modalHapusClose');
+        const searchInput = document.getElementById('searchInput');
+        const btnSearch = document.getElementById('btnSearch');
+        const alertSuccess = document.getElementById('alertSuccess');
+        const alertError = document.getElementById('alertError');
+        const alertInfo = document.getElementById('alertInfo');
+        const totalBahan = document.getElementById('totalBahan');
+        const bahanHampirHabis = document.getElementById('bahanHampirHabis');
+        const bahanHabis = document.getElementById('bahanHabis');
+
+        // Variabel global
+        let bahanAktif = null;
+        let modeEdit = false;
+        let semuaBahan = [];
+
+        // Fungsi untuk menampilkan data dari Firestore
+        function muatData() {
+            tampilkanAlert('info', 'Memuat data...');
+            
+            db.collection("bahanMakanan").orderBy("nama")
+                .onSnapshot((snapshot) => {
+                    semuaBahan = [];
+                    snapshot.forEach((doc) => {
+                        const data = doc.data();
+                        data.id = doc.id;
+                        semuaBahan.push(data);
+                    });
+                    
+                    tampilkanData(semuaBahan);
+                    sembunyikanAlert('info');
+                    tampilkanAlert('success', 'Data berhasil dimuat!');
+                    setTimeout(() => {
+                        sembunyikanAlert('success');
+                    }, 2000);
+                }, (error) => {
+                    console.error("Error memuat data: ", error);
+                    tampilkanAlert('error', 'Gagal memuat data: ' + error.message);
+                });
+        }
+
+        // Fungsi untuk menampilkan data
+        function tampilkanData(data = semuaBahan) {
+            tabelBody.innerHTML = '';
+            
+            if (data.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+                
+                data.forEach(bahan => {
+                    const status = getStatusStok(bahan.stok);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${bahan.nama}</td>
+                        <td>${bahan.kategori}</td>
+                        <td>${bahan.stok} ${bahan.satuan}</td>
+                        <td>${bahan.satuan}</td>
+                        <td><span class="badge ${status.class}">${status.text}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-outline btn-sm btn-ubah" data-id="${bahan.id}">
+                                    <i class="fas fa-edit"></i> Ubah
+                                </button>
+                                <button class="btn btn-danger btn-sm btn-hapus" data-id="${bahan.id}">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tabelBody.appendChild(row);
+                });
+                
+                // Tambahkan event listener untuk tombol ubah dan hapus
+                document.querySelectorAll('.btn-ubah').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        bukaModalUbah(id);
+                    });
+                });
+                
+                document.querySelectorAll('.btn-hapus').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        bukaModalHapus(id);
+                    });
+                });
+            }
+            
+            updateStatistik(data);
+        }
+
+        // Fungsi untuk mendapatkan status stok
+        function getStatusStok(stok) {
+            if (stok === 0) {
+                return { text: 'Habis', class: 'badge-danger' };
+            } else if (stok < 1) {
+                return { text: 'Hampir Habis', class: 'badge-warning' };
+            } else {
+                return { text: 'Tersedia', class: 'badge-success' };
+            }
+        }
+
+        // Fungsi untuk membuka modal tambah
+        function bukaModalTambah() {
+            modeEdit = false;
+            document.getElementById('modalTitle').textContent = 'Tambah Bahan Makanan';
+            formBahan.reset();
+            modalForm.style.display = 'flex';
+        }
+
+        // Fungsi untuk membuka modal ubah
+        function bukaModalUbah(id) {
+            modeEdit = true;
+            bahanAktif = semuaBahan.find(b => b.id === id);
+            
+            if (bahanAktif) {
+                document.getElementById('modalTitle').textContent = 'Ubah Bahan Makanan';
+                document.getElementById('bahanId').value = bahanAktif.id;
+                document.getElementById('namaBahan').value = bahanAktif.nama;
+                document.getElementById('kategori').value = bahanAktif.kategori;
+                document.getElementById('stok').value = bahanAktif.stok;
+                document.getElementById('satuan').value = bahanAktif.satuan;
+                document.getElementById('deskripsi').value = bahanAktif.deskripsi || '';
+                
+                modalForm.style.display = 'flex';
+            }
+        }
+
+        // Fungsi untuk membuka modal hapus
+        function bukaModalHapus(id) {
+            bahanAktif = semuaBahan.find(b => b.id === id);
+            
+            if (bahanAktif) {
+                document.getElementById('namaBahanHapus').textContent = bahanAktif.nama;
+                modalHapus.style.display = 'flex';
+            }
+        }
+
+        // Fungsi untuk menyimpan data ke Firestore
+        async function simpanData() {
+            const namaBahan = document.getElementById('namaBahan').value;
+            const kategori = document.getElementById('kategori').value;
+            const stok = parseFloat(document.getElementById('stok').value);
+            const satuan = document.getElementById('satuan').value;
+            const deskripsi = document.getElementById('deskripsi').value;
+            
+            if (!namaBahan || !kategori || isNaN(stok) || !satuan) {
+                tampilkanAlert('error', 'Harap lengkapi semua field yang wajib diisi!');
+                return;
+            }
+            
+            // Tampilkan loading
+            btnSimpanText.style.display = 'none';
+            btnSimpanLoading.style.display = 'inline-block';
+            btnSimpan.disabled = true;
+            
+            try {
+                const dataBahan = {
+                    nama: namaBahan,
+                    kategori: kategori,
+                    stok: stok,
+                    satuan: satuan,
+                    deskripsi: deskripsi,
+                    tanggalDiubah: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                if (modeEdit) {
+                    // Mode edit
+                    await db.collection("bahanMakanan").doc(bahanAktif.id).update(dataBahan);
+                    tampilkanAlert('success', 'Data bahan berhasil diubah!');
+                } else {
+                    // Mode tambah
+                    dataBahan.tanggalDibuat = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection("bahanMakanan").add(dataBahan);
+                    tampilkanAlert('success', 'Data bahan berhasil ditambahkan!');
+                }
+                
+                tampilkanData();
+                tutupModal();
+            } catch (error) {
+                console.error("Error menyimpan data: ", error);
+                tampilkanAlert('error', 'Gagal menyimpan data: ' + error.message);
+            } finally {
+                // Sembunyikan loading
+                btnSimpanText.style.display = 'inline-block';
+                btnSimpanLoading.style.display = 'none';
+                btnSimpan.disabled = false;
+            }
+        }
+
+        // Fungsi untuk menghapus data dari Firestore
+        async function hapusData() {
+            // Tampilkan loading
+            btnHapusText.style.display = 'none';
+            btnHapusLoading.style.display = 'inline-block';
+            btnKonfirmasiHapus.disabled = true;
+            
+            try {
+                await db.collection("bahanMakanan").doc(bahanAktif.id).delete();
+                tampilkanAlert('success', 'Data bahan berhasil dihapus!');
+                tutupModalHapus();
+            } catch (error) {
+                console.error("Error menghapus data: ", error);
+                tampilkanAlert('error', 'Gagal menghapus data: ' + error.message);
+            } finally {
+                // Sembunyikan loading
+                btnHapusText.style.display = 'inline-block';
+                btnHapusLoading.style.display = 'none';
+                btnKonfirmasiHapus.disabled = false;
+            }
+        }
+
+        // Fungsi untuk mencari data
+        function cariData() {
+            const kataKunci = searchInput.value.toLowerCase();
+            
+            if (kataKunci.trim() === '') {
+                tampilkanData(semuaBahan);
+                return;
+            }
+            
+            const hasilPencarian = semuaBahan.filter(bahan => 
+                bahan.nama.toLowerCase().includes(kataKunci) ||
+                bahan.kategori.toLowerCase().includes(kataKunci)
+            );
+            
+            tampilkanData(hasilPencarian);
+        }
+
+        // Fungsi untuk menampilkan alert
+        function tampilkanAlert(type, pesan) {
+            if (type === 'success') {
+                alertSuccess.style.display = 'block';
+                document.getElementById('alertSuccessText').textContent = pesan;
+                
+                setTimeout(() => {
+                    alertSuccess.style.display = 'none';
+                }, 3000);
+            } else if (type === 'error') {
+                alertError.style.display = 'block';
+                document.getElementById('alertErrorText').textContent = pesan;
+                
+                setTimeout(() => {
+                    alertError.style.display = 'none';
+                }, 5000);
+            } else if (type === 'info') {
+                alertInfo.style.display = 'block';
+                document.getElementById('alertInfoText').textContent = pesan;
+            }
+        }
+
+        // Fungsi untuk menyembunyikan alert
+        function sembunyikanAlert(type) {
+            if (type === 'success') {
+                alertSuccess.style.display = 'none';
+            } else if (type === 'error') {
+                alertError.style.display = 'none';
+            } else if (type === 'info') {
+                alertInfo.style.display = 'none';
+            }
+        }
+
+        // Fungsi untuk menutup modal
+        function tutupModal() {
+            modalForm.style.display = 'none';
+        }
+
+        // Fungsi untuk menutup modal hapus
+        function tutupModalHapus() {
+            modalHapus.style.display = 'none';
+        }
+
+        // Fungsi untuk memperbarui statistik
+        function updateStatistik(data = semuaBahan) {
+            totalBahan.textContent = data.length;
+            
+            const hampirHabis = data.filter(b => b.stok > 0 && b.stok < 1).length;
+            bahanHampirHabis.textContent = hampirHabis;
+            
+            const habis = data.filter(b => b.stok === 0).length;
+            bahanHabis.textContent = habis;
+        }
+
+        // Event Listeners
+        btnTambah.addEventListener('click', bukaModalTambah);
+        btnSimpan.addEventListener('click', simpanData);
+        btnBatal.addEventListener('click', tutupModal);
+        btnBatalHapus.addEventListener('click', tutupModalHapus);
+        btnKonfirmasiHapus.addEventListener('click', hapusData);
+        modalClose.addEventListener('click', tutupModal);
+        modalHapusClose.addEventListener('click', tutupModalHapus);
+        btnSearch.addEventListener('click', cariData);
+        
+        searchInput.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                cariData();
+            }
+        });
+
+        // Tutup modal saat klik di luar modal
+        window.addEventListener('click', function(event) {
+            if (event.target === modalForm) {
+                tutupModal();
+            }
+            if (event.target === modalHapus) {
+                tutupModalHapus();
+            }
+        });
+
+        // Inisialisasi
+        muatData();
+    </script>
+</body>
+</html>
